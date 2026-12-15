@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmployeeRole {
+  SUPER_ADMIN
+  AFFILIATE_MANAGER
+  BUSINESS_DEVELOPMENT_MANAGER
+  EMPLOYEE
+  ANALYST
+  VIEWER
+}
+
+enum AccountStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+}
+
+enum TelegramGroupStatus {
+  PENDING_AUTHORIZATION
+  AUTHORIZED
+  DISABLED
+}
+
+model Employee {
+  id                String        @id @default(cuid())
+  employeeId        String        @unique
+  fullName          String
+  email             String        @unique
+  telegramUserId    BigInt?       @unique
+  telegramUsername  String?
+  department        String?
+  designation       String?
+  role              EmployeeRole  @default(EMPLOYEE)
+  status            AccountStatus @default(INVITED)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  lastObservedAt    DateTime?
+
+  @@index([role, status])
+}
+
+model TelegramGroup {
+  id                String              @id @default(cuid())
+  telegramChatId    BigInt              @unique
+  title             String
+  username          String?
+  status            TelegramGroupStatus @default(PENDING_AUTHORIZATION)
+  authorizedAt      DateTime?
+  authorizedById    String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model TelegramUpdate {
+  id                String   @id @default(cuid())
+  telegramUpdateId  BigInt   @unique
+  updateType        String
+  receivedAt        DateTime @default(now())
+  processedAt       DateTime?
+  processingError   String?
+
+  @@index([processedAt, receivedAt])
+}
+
+model ServiceHeartbeat {
+  id          String   @id @default(cuid())
+  service     String
+  instanceId  String
+  checkedAt   DateTime @default(now())
+  metadata    Json?
+
+  @@unique([service, instanceId])
+  @@index([service, checkedAt])
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId, createdAt])
+}
