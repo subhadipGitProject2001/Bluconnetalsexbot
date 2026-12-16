@@ -9,3 +9,6 @@ coverage/
 storage/
 backups/
 *.log
+.vercel
+.env*
+!.env.example
