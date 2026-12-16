@@ -1,9 +1,9 @@
 import { betterAuth } from "better-auth";
 import { Pool } from "pg";
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString = process.env.NEON_DATABASE_URL ?? process.env.DATABASE_URL;
 if (!connectionString) {
-  throw new Error("DATABASE_URL is required to initialize administrator authentication.");
+  throw new Error("NEON_DATABASE_URL or DATABASE_URL is required to initialize administrator authentication.");
 }
 
 export const authPool = new Pool({
