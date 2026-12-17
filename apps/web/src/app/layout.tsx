@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BluConnet Alex AI | Operations",
-  description: "Human-first advertiser relations operations and Telegram integration dashboard for BluConnet Media.",
+  title: "BluConnet Alex AI | Operations & Administration",
+  description: "Human-first advertiser relations console with secure administrator accounts and Telegram integration."
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

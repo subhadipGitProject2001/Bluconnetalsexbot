@@ -4,9 +4,12 @@ import { authPool } from "../src/lib/auth";
 
 async function migrateAuth() {
   try {
-    const migration = await readFile(resolve(process.cwd(), "packages/database/migrations/001_better_auth.sql"), "utf8");
-    await authPool.query(migration);
-    console.info("Better Auth tables are ready.");
+    const migrations = ["001_better_auth.sql", "002_admin_access.sql"];
+    for (const fileName of migrations) {
+      const migration = await readFile(resolve(process.cwd(), "packages/database/migrations", fileName), "utf8");
+      await authPool.query(migration);
+    }
+    console.info("Authentication and administrator tables are ready.");
   } finally {
     await authPool.end();
   }
