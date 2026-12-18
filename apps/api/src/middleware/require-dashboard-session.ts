@@ -8,18 +8,20 @@ export async function requireDashboardSession(req: Request, res: Response, next:
 
   const webUrl = process.env.WEB_URL ?? "http://localhost:3000";
   try {
-    const sessionUrl = new URL("/api/auth/get-session", webUrl);
-    const response = await fetch(sessionUrl, {
+    const adminSessionUrl = new URL("/api/internal/admin-session", webUrl);
+    const response = await fetch(adminSessionUrl, {
       headers: { cookie },
       cache: "no-store",
       signal: AbortSignal.timeout(5_000),
     });
-    if (!response.ok) {
-      return res.status(503).json({ error: { code: "AUTH_UNAVAILABLE", message: "Could not verify the administrator session." } });
-    }
-    const session: unknown = await response.json();
-    if (!session || typeof session !== "object" || !("user" in session) || !session.user) {
+    if (response.status === 401) {
       return res.status(401).json({ error: { code: "AUTH_REQUIRED", message: "Sign in to access this operation." } });
+    }
+    if (response.status === 403) {
+      return res.status(403).json({ error: { code: "ADMIN_REQUIRED", message: "Administrator access is required." } });
+    }
+    if (response.status !== 204) {
+      return res.status(503).json({ error: { code: "AUTH_UNAVAILABLE", message: "Could not verify the administrator session." } });
     }
     return next();
   } catch {

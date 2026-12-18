@@ -15,7 +15,7 @@ let telegramFailures = 0;
 app.disable("x-powered-by");
 app.use(cors({ origin: process.env.WEB_URL ?? "http://localhost:3000", credentials: true }));
 app.use(express.json({ limit: "32kb" }));
-app.use("/api/v1/telegram", requireDashboardSession);
+app.use("/api/v1", requireDashboardSession);
 
 app.get("/api/v1/system/health", (_req, res) => {
   res.json({

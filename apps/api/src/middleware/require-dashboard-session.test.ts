@@ -23,8 +23,8 @@ describe("requireDashboardSession", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("allows a session verified by the web auth endpoint", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(Response.json({ user: { id: "admin-1" } }));
+  it("allows an administrator verified by the web authorization endpoint", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchMock);
 
     const response = await request(createApp()).get("/protected").set("Cookie", "better-auth.session_token=opaque");
@@ -32,12 +32,21 @@ describe("requireDashboardSession", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(String(fetchMock.mock.calls[0]?.[0])).toBe("http://localhost:3000/api/auth/get-session");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe("http://localhost:3000/api/internal/admin-session");
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ headers: { cookie: "better-auth.session_token=opaque" }, cache: "no-store" });
   });
 
+  it("rejects a valid session without administrator access", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 403 })));
+
+    const response = await request(createApp()).get("/protected").set("Cookie", "better-auth.session_token=ordinary-user");
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("ADMIN_REQUIRED");
+  });
+
   it("rejects an expired or invalid session", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(null)));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
 
     const response = await request(createApp()).get("/protected").set("Cookie", "better-auth.session_token=invalid");
 

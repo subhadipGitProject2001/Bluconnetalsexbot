@@ -11,17 +11,21 @@ export type AdministratorSummary = {
   createdAt: string;
 };
 
+export async function hasAdminAccess(userId: string) {
+  const [grant] = await db
+    .select({ userId: adminAccess.userId })
+    .from(adminAccess)
+    .where(eq(adminAccess.userId, userId))
+    .limit(1);
+
+  return Boolean(grant);
+}
+
 export async function getCurrentAdministrator() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) return null;
 
-  const [grant] = await db
-    .select({ userId: adminAccess.userId })
-    .from(adminAccess)
-    .where(eq(adminAccess.userId, session.user.id))
-    .limit(1);
-
-  return grant ? session.user : null;
+  return (await hasAdminAccess(session.user.id)) ? session.user : null;
 }
 
 export async function listAdministrators(): Promise<AdministratorSummary[]> {
